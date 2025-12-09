@@ -1,0 +1,109 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Dashboard Cocina{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2> Panel de Cocina</h2>
+    
+    {% if comandas_pendientes %}
+    <div style="background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-light) 100%); padding: 1rem; border-radius: 10px; margin-bottom: 2rem;">
+        <h3 style="color: white; margin: 0;">🔔 Nuevas Comandas ({{ comandas_pendientes.count }})</h3>
+    </div>
+    
+    {% for comanda in comandas_pendientes %}
+    <div class="card" style="border-left: 5px solid var(--color-accent); margin: 1.5rem 0; background: #fff8f5;">
+        <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h3 style="margin: 0; color: var(--color-accent);">🆕 Comanda #{{ comanda.id }} - Mesa {{ comanda.mesa.numero }}</h3>
+                <p style="color: #718096; margin: 0.5rem 0;">
+                    <strong>Mesero:</strong> {{ comanda.mesero.username }} | 
+                    <strong>Hora:</strong> {{ comanda.fecha_hora|time:"H:i" }}
+                </p>
+            </div>
+            <a href="{% url 'cocina_cambiar_estado' comanda.id 'en_cocina' %}" class="btn btn-warning">
+                Empezar a Preparar
+            </a>
+        </div>
+        
+        <h4 style="margin: 1.5rem 0 1rem; color: #4a5568;">Platillos:</h4>
+        <div style="background: white; padding: 1.5rem; border-radius: 10px;">
+            {% for detalle in comanda.detalles.all %}
+            <div style="display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid #e2e8f0;">
+                <span style="font-size: 1.8rem; font-weight: 800; color: var(--color-accent); min-width: 60px;">{{ detalle.cantidad }}x</span>
+                <div>
+                    <strong style="font-size: 1.2rem;">{{ detalle.platillo.nombre }}</strong>
+                    {% if detalle.notas %}
+                    <p style="color: #e53e3e; margin: 0.25rem 0 0; font-weight: 600;">
+                        ⚠️ {{ detalle.notas }}
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if comanda.notas %}
+        <div class="alert alert-warning" style="margin-top: 1rem;">
+            <strong>Notas especiales:</strong> {{ comanda.notas }}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+    
+    {% if comandas_en_prep %}
+    <div style="background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-primary) 100%); padding: 1rem; border-radius: 10px; margin: 2rem 0 2rem;">
+        <h3 style="color: white; margin: 0;">En Preparación ({{ comandas_en_prep.count }})</h3>
+    </div>
+    
+    {% for comanda in comandas_en_prep %}
+    <div class="card" style="border-left: 5px solid var(--color-secondary); margin: 1.5rem 0; background: #f0fffe;">
+        <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h3 style="margin: 0; color: var(--color-secondary);">Comanda #{{ comanda.id }} - Mesa {{ comanda.mesa.numero }}</h3>
+                <p style="color: #718096; margin: 0.5rem 0;">
+                    <strong>Mesero:</strong> {{ comanda.mesero.username }} | 
+                    <strong>Hora:</strong> {{ comanda.fecha_hora|time:"H:i" }}
+                </p>
+            </div>
+            <a href="{% url 'cocina_cambiar_estado' comanda.id 'lista' %}" class="btn btn-success">
+                Marcar como Lista
+            </a>
+        </div>
+        
+        <h4 style="margin: 1.5rem 0 1rem; color: #4a5568;">Platillos:</h4>
+        <div style="background: white; padding: 1.5rem; border-radius: 10px;">
+            {% for detalle in comanda.detalles.all %}
+            <div style="display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid #e2e8f0;">
+                <span style="font-size: 1.8rem; font-weight: 800; color: var(--color-secondary); min-width: 60px;">{{ detalle.cantidad }}x</span>
+                <div>
+                    <strong style="font-size: 1.2rem;">{{ detalle.platillo.nombre }}</strong>
+                    {% if detalle.notas %}
+                    <p style="color: #e53e3e; margin: 0.25rem 0 0; font-weight: 600;">
+                        ⚠️ {{ detalle.notas }}
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        {% if comanda.notas %}
+        <div class="alert alert-warning" style="margin-top: 1rem;">
+            <strong>Notas especiales:</strong> {{ comanda.notas }}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+    
+    {% if not comandas_pendientes and not comandas_en_prep %}
+    <div style="text-align: center; padding: 4rem;">
+        <div style="font-size: 5rem; margin-bottom: 1rem;">✅</div>
+        <h3 style="color: #718096;">No hay comandas pendientes</h3>
+        <p style="color: #a0aec0;">Todas las comandas han sido preparadas</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

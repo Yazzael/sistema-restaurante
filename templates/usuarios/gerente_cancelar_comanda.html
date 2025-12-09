@@ -1,0 +1,50 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Cancelar Comanda{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 700px; margin: 2rem auto;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <h2 style="margin: 0; color: #e53e3e;">Cancelar Comanda</h2>
+    </div>
+    
+    <div class="alert alert-warning">
+        <strong>Advertencia:</strong> Esta acción cancelará la comanda y liberará la mesa.
+    </div>
+    
+    <div class="card" style="background: #f7fafc;">
+        <h3 style="margin-top: 0;">Comanda #{{ comanda.id }}</h3>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+            <p><strong>Mesa:</strong> {{ comanda.mesa.numero }}</p>
+            <p><strong>Mesero:</strong> {{ comanda.mesero.username }}</p>
+            <p><strong>Estado:</strong> {{ comanda.get_estado_display }}</p>
+            <p><strong>Total:</strong> ${{ comanda.total }}</p>
+        </div>
+        
+        <h4 style="margin: 1.5rem 0 1rem;">Platillos:</h4>
+        <ul style="background: white; padding: 1rem; border-radius: 10px;">
+            {% for detalle in comanda.detalles.all %}
+            <li style="padding: 0.5rem 0;">{{ detalle.cantidad }}x {{ detalle.platillo.nombre }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    
+    <form method="post" style="margin-top: 2rem;">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Motivo de la cancelación</label>
+            <textarea name="motivo" required rows="3" class="form-control" 
+                      placeholder="Ej: Cliente solicitó cancelación, Error en la orden..."></textarea>
+        </div>
+        
+        <button type="submit" class="btn btn-danger" style="width: 100%; font-size: 1.2rem; padding: 1rem;">
+             Confirmar Cancelación
+        </button>
+        
+        <a href="{% url 'gerente_dashboard' %}" style="display: block; text-align: center; margin-top: 1rem; color: #a0aec0; text-decoration: none;">
+            Volver sin cancelar
+        </a>
+    </form>
+</div>
+{% endblock %}

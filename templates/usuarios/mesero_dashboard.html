@@ -1,0 +1,60 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Dashboard Mesero{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2> Bienvenido, {{ user.username }}</h2>
+    
+    <div style="margin: 2rem 0;">
+        <a href="{% url 'mesero_menu' %}" class="btn btn-primary" style="font-size: 1.2rem;">
+            + Crear Nueva Comanda
+        </a>
+    </div>
+    
+    <h3>🪑 Estado de las Mesas</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin: 2rem 0;">
+        {% for mesa in mesas %}
+        <div class="stat-card {% if mesa.estado == 'libre' %}mesa-libre{% elif mesa.estado == 'ocupada' %}mesa-ocupada{% else %}mesa-reservada{% endif %}" style="color: white;">
+            <h3 style="color: white; -webkit-text-fill-color: white; background: none;">{{ mesa.numero }}</h3>
+            <p style="color: white;">{{ mesa.get_estado_display }}</p>
+            <small style="color: rgba(255,255,255,0.8);">Cap: {{ mesa.capacidad }}</small>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <h3>📋 Mis Comandas Activas</h3>
+    {% if comandas %}
+    <table class="modern-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Mesa</th>
+                <th>Estado</th>
+                <th>Total</th>
+                <th>Hora</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for comanda in comandas %}
+            <tr>
+                <td><strong>#{{ comanda.id }}</strong></td>
+                <td>Mesa {{ comanda.mesa.numero }}</td>
+                <td>
+                    <span class="badge {% if comanda.estado == 'pendiente' %}badge-warning{% elif comanda.estado == 'en_cocina' %}badge-info{% else %}badge-success{% endif %}">
+                        {{ comanda.get_estado_display }}
+                    </span>
+                </td>
+                <td><strong>${{ comanda.total }}</strong></td>
+                <td>{{ comanda.fecha_hora|time:"H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; padding: 3rem; color: #a0aec0; font-size: 1.1rem;">
+        No tienes comandas activas en este momento
+    </p>
+    {% endif %}
+</div>
+{% endblock %}

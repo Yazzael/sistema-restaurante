@@ -1,0 +1,55 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Historial de Movimientos{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Historial de Movimientos de Insumos</h2>
+    
+    <div style="margin: 2rem 0;">
+        <a href="{% url 'almacen_dashboard' %}" class="btn btn-secondary">
+            Volver al Dashboard
+        </a>
+    </div>
+    
+    {% if movimientos %}
+    <table class="modern-table">
+        <thead>
+            <tr>
+                <th>Fecha/Hora</th>
+                <th>Insumo</th>
+                <th>Tipo</th>
+                <th>Cantidad</th>
+                <th>Usuario</th>
+                <th>Notas</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for mov in movimientos %}
+            <tr style="{% if mov.tipo == 'entrada' %}background: #d4edda;{% else %}background: #f8d7da;{% endif %}">
+                <td>{{ mov.fecha_hora|date:"d/m/Y H:i" }}</td>
+                <td><strong>{{ mov.insumo.nombre }}</strong></td>
+                <td>
+                    {% if mov.tipo == 'entrada' %}
+                    <span class="badge badge-success">ENTRADA</span>
+                    {% else %}
+                    <span class="badge badge-danger">SALIDA</span>
+                    {% endif %}
+                </td>
+                <td style="font-weight: bold; font-size: 1.1rem;">
+                    {% if mov.tipo == 'entrada' %}+{% else %}-{% endif %}{{ mov.cantidad }} {{ mov.insumo.get_unidad_display }}
+                </td>
+                <td>{{ mov.usuario.username }}</td>
+                <td>{{ mov.notas|default:"---" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 4rem;">
+        <div style="font-size: 5rem; margin-bottom: 1rem;">📋</div>
+        <h3 style="color: #718096;">No hay movimientos registrados</h3>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

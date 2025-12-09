@@ -1,0 +1,48 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Dashboard Caja{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Panel de Caja</h2>
+    
+    <h3>Comandas Listas para Cobrar</h3>
+    
+    {% if comandas %}
+    <table class="modern-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Mesa</th>
+                <th>Mesero</th>
+                <th>Total</th>
+                <th>Hora</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for comanda in comandas %}
+            <tr>
+                <td><strong>#{{ comanda.id }}</strong></td>
+                <td>Mesa {{ comanda.mesa.numero }}</td>
+                <td>{{ comanda.mesero.username }}</td>
+                <td><strong style="color: #38ef7d; font-size: 1.2rem;">${{ comanda.total }}</strong></td>
+                <td>{{ comanda.fecha_hora|time:"H:i" }}</td>
+                <td>
+                    <a href="{% url 'caja_procesar_pago' comanda.id %}" class="btn btn-success">
+                         Cobrar
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 4rem;">
+        <div style="font-size: 5rem; margin-bottom: 1rem;">💤</div>
+        <h3 style="color: #718096;">No hay comandas para cobrar</h3>
+        <p style="color: #a0aec0;">Esperando comandas desde cocina...</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

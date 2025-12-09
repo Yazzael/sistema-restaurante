@@ -1,0 +1,89 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Dashboard Gerente{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Panel del Gerente</h2>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>{{ total_comandas_hoy }}</h3>
+            <p>Comandas Hoy</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>${{ total_ventas_hoy }}</h3>
+            <p>Ventas Hoy</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>{{ comandas_activas }}</h3>
+            <p>Comandas Activas</p>
+        </div>
+    </div>
+    
+    <h3>Accesos Rápidos</h3>
+    <div class="actions-grid">
+        <a href="{% url 'admin:index' %}" class="action-card">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">⚙️</div>
+            Panel de Administración
+        </a>
+        
+        <a href="{% url 'gerente_gestionar_usuarios' %}" class="action-card">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">👥</div>
+            Gestionar Empleados
+        </a>
+        
+        <a href="{% url 'admin:menu_platillo_changelist' %}" class="action-card">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">🍔</div>
+            Gestionar Menú
+        </a>
+        
+        <a href="{% url 'admin:comandas_comanda_changelist' %}" class="action-card">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">📋</div>
+            Ver Todas las Comandas
+        </a>
+    </div>
+    
+    <h3>Comandas Activas (Para Cancelar)</h3>
+    {% if comandas_activas_list %}
+    <table class="modern-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Mesa</th>
+                <th>Mesero</th>
+                <th>Estado</th>
+                <th>Total</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for comanda in comandas_activas_list %}
+            <tr>
+                <td><strong>#{{ comanda.id }}</strong></td>
+                <td>Mesa {{ comanda.mesa.numero }}</td>
+                <td>{{ comanda.mesero.username }}</td>
+                <td>
+                    <span class="badge {% if comanda.estado == 'pendiente' %}badge-warning{% elif comanda.estado == 'en_cocina' %}badge-info{% else %}badge-success{% endif %}">
+                        {{ comanda.get_estado_display }}
+                    </span>
+                </td>
+                <td><strong>${{ comanda.total }}</strong></td>
+                <td>
+                    <a href="{% url 'gerente_cancelar_comanda' comanda.id %}" class="btn btn-danger">
+                        Cancelar
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <p style="color: #a0aec0; font-size: 1.1rem;">No hay comandas activas para cancelar</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

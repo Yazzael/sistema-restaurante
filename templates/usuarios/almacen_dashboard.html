@@ -1,0 +1,62 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Dashboard Almacén{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Panel de Almacén</h2>
+    
+    <div style="margin: 2rem 0; display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="{% url 'almacen_registrar_movimiento' %}" class="btn btn-primary">
+              Registrar Movimiento
+        </a>
+        <a href="{% url 'almacen_historial' %}" class="btn btn-secondary">
+             Ver Historial
+        </a>
+    </div>
+    
+    {% if insumos_bajos %}
+    <div class="alert alert-danger" style="border-left: 5px solid #f45c43;">
+        <h3 style="margin: 0 0 1rem; color: #e53e3e;">⚠️ Insumos Bajos en Stock</h3>
+        <ul style="margin: 0; padding-left: 1.5rem;">
+            {% for insumo in insumos_bajos %}
+            <li style="margin: 0.5rem 0;">
+                <strong>{{ insumo.nombre }}</strong>: {{ insumo.cantidad }} {{ insumo.get_unidad_display }} 
+                <span style="color: #e53e3e;">(Mínimo: {{ insumo.minimo_stock }})</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    
+    <h3>Inventario Completo</h3>
+    <table class="modern-table">
+        <thead>
+            <tr>
+                <th>Insumo</th>
+                <th>Cantidad</th>
+                <th>Unidad</th>
+                <th>Stock Mínimo</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for insumo in insumos %}
+            <tr style="{% if insumo.necesita_reabastecimiento %}background: #fff3cd;{% endif %}">
+                <td><strong>{{ insumo.nombre }}</strong></td>
+                <td style="font-size: 1.2rem; font-weight: bold;">{{ insumo.cantidad }}</td>
+                <td>{{ insumo.get_unidad_display }}</td>
+                <td>{{ insumo.minimo_stock }}</td>
+                <td>
+                    {% if insumo.necesita_reabastecimiento %}
+                    <span class="badge badge-danger">⚠️ Bajo</span>
+                    {% else %}
+                    <span class="badge badge-success">Disponible</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,255 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Menú - Crear Comanda{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2> Crear Nueva Comanda</h2>
+    
+    <form method="post" action="{% url 'mesero_crear_comanda' %}" id="comanda-form">
+        {% csrf_token %}
+        
+        <div class="card" style="background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%); color: white;">
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label style="color: white; font-weight: bold;">🪑 Selecciona la Mesa</label>
+                <select name="mesa_id" required class="form-control" style="font-size: 1.1rem;">
+                    <option value=""> Selecciona una mesa </option>
+                    {% for mesa in mesas_libres %}
+                    <option value="{{ mesa.id }}">Mesa {{ mesa.numero }} (Capacidad: {{ mesa.capacidad }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin: 0;">
+                <label style="color: white; font-weight: bold;">📝 Notas especiales de la comanda</label>
+                <textarea name="notas_comanda" class="form-control" rows="2" 
+                          placeholder="Ej: Sin cebolla, extra salsa..."></textarea>
+            </div>
+        </div>
+        
+        <h3>🍔 Selecciona los Platillos</h3>
+        
+        <div id="platillos-container">
+            {% for categoria in categorias %}
+            <div style="margin-bottom: 2rem;">
+                <h3 style="background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%); color: white; padding: 1rem; border-radius: 10px;">
+                    {{ categoria.nombre }}
+                </h3>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+                    {% for platillo in categoria.platillos.all %}
+                    {% if platillo.disponible %}
+                    <div class="card platillo-card" data-id="{{ platillo.id }}" style="padding: 1.5rem; transition: all 0.3s; border: 3px solid transparent;">
+                        {% if platillo.imagen %}
+                        <img src="{{ platillo.imagen.url }}" alt="{{ platillo.nombre }}" 
+                             style="width: 100%; height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 1rem;">
+                        {% else %}
+                        <div style="width: 100%; height: 200px; background: linear-gradient(135deg, var(--color-light) 0%, var(--color-accent) 100%); border-radius: 10px; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+                            🍔
+                        </div>
+                        {% endif %}
+                        
+                        <h4 style="margin: 0 0 0.5rem 0; color: #2d3748;">{{ platillo.nombre }}</h4>
+                        <p style="font-size: 0.9rem; color: #718096; margin: 0.5rem 0;">
+                            {{ platillo.descripcion|truncatewords:12 }}
+                        </p>
+                        <p style="font-weight: bold; font-size: 1.5rem; color: var(--color-secondary); margin: 1rem 0;">
+                            ${{ platillo.precio }}
+                        </p>
+                        
+                        <div style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding-top: 1rem; border-top: 2px solid #e2e8f0;">
+                            <button type="button" class="btn-cantidad btn-menos" data-id="{{ platillo.id }}" 
+                                    style="width: 40px; height: 40px; border: none; background: var(--color-neutral); color: white; border-radius: 8px; font-size: 1.5rem; cursor: pointer; font-weight: bold;">
+                                −
+                            </button>
+                            <input type="number" class="cantidad-input" data-id="{{ platillo.id }}" 
+                                   data-precio="{{ platillo.precio }}" 
+                                   min="0" max="99" value="0" readonly
+                                   style="width: 70px; padding: 0.5rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1.2rem; text-align: center; font-weight: bold; background: white;">
+                            <button type="button" class="btn-cantidad btn-mas" data-id="{{ platillo.id }}" 
+                                    style="width: 40px; height: 40px; border: none; background: var(--color-secondary); color: white; border-radius: 8px; font-size: 1.5rem; cursor: pointer; font-weight: bold;">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="margin-top: 3rem; padding: 2rem; background: white; border-radius: 15px; box-shadow: 0 -5px 20px rgba(0,0,0,0.1); position: sticky; bottom: 0; z-index: 100;">
+            <div style="text-align: center; margin-bottom: 1rem;">
+                <h3 style="color: var(--color-primary); margin: 0;">
+                    Total: $<span id="total-comanda">0.00</span>
+                </h3>
+                <p style="color: #718096; margin: 0.5rem 0; font-size: 0.9rem;">
+                    <span id="cantidad-items">0</span> platillos seleccionados
+                </p>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <button type="button" id="btn-cancelar" class="btn btn-danger" 
+                        style="font-size: 1.2rem; padding: 1rem;">
+                    Cancelar Pedido
+                </button>
+                <button type="submit" id="btn-enviar" disabled class="btn btn-success" 
+                        style="font-size: 1.2rem; padding: 1rem; opacity: 0.5; cursor: not-allowed;">
+                    Enviar Comanda a Cocina
+                </button>
+            </div>
+            
+            <p id="mensaje-seleccion" style="text-align: center; color: #718096; margin-top: 0.5rem; font-size: 0.9rem;">
+                Selecciona al menos un platillo para continuar
+            </p>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cantidadInputs = document.querySelectorAll('.cantidad-input');
+    const totalSpan = document.getElementById('total-comanda');
+    const cantidadItemsSpan = document.getElementById('cantidad-items');
+    const btnEnviar = document.getElementById('btn-enviar');
+    const mensajeSeleccion = document.getElementById('mensaje-seleccion');
+    const form = document.querySelector('form');
+    
+    document.querySelectorAll('.btn-mas').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const platilloId = this.dataset.id;
+            const input = document.querySelector(`.cantidad-input[data-id="${platilloId}"]`);
+            let cantidad = parseInt(input.value);
+            
+            if (cantidad < 99) {
+                cantidad++;
+                input.value = cantidad;
+                actualizarPlatillo(platilloId, cantidad);
+            }
+        });
+    });
+    
+    document.querySelectorAll('.btn-menos').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const platilloId = this.dataset.id;
+            const input = document.querySelector(`.cantidad-input[data-id="${platilloId}"]`);
+            let cantidad = parseInt(input.value);
+            
+            if (cantidad > 0) {
+                cantidad--;
+                input.value = cantidad;
+                actualizarPlatillo(platilloId, cantidad);
+            }
+        });
+    });
+    
+    function actualizarPlatillo(platilloId, cantidad) {
+        const card = document.querySelector(`.platillo-card[data-id="${platilloId}"]`);
+        
+        if (cantidad > 0) {
+            card.style.borderColor = 'var(--color-secondary)';
+            card.style.boxShadow = '0 8px 25px rgba(7, 140, 140, 0.3)';
+            
+            let hiddenPlatillo = document.getElementById(`platillo-${platilloId}`);
+            if (!hiddenPlatillo) {
+                hiddenPlatillo = document.createElement('input');
+                hiddenPlatillo.type = 'hidden';
+                hiddenPlatillo.name = 'platillos';
+                hiddenPlatillo.value = platilloId;
+                hiddenPlatillo.id = `platillo-${platilloId}`;
+                form.appendChild(hiddenPlatillo);
+            }
+            
+            let hiddenCantidad = document.getElementById(`cantidad-${platilloId}`);
+            if (!hiddenCantidad) {
+                hiddenCantidad = document.createElement('input');
+                hiddenCantidad.type = 'hidden';
+                hiddenCantidad.name = 'cantidades';
+                hiddenCantidad.id = `cantidad-${platilloId}`;
+                form.appendChild(hiddenCantidad);
+            }
+            hiddenCantidad.value = cantidad;
+        } else {
+            card.style.borderColor = 'transparent';
+            card.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.1)';
+            
+            const hiddenP = document.getElementById(`platillo-${platilloId}`);
+            const hiddenC = document.getElementById(`cantidad-${platilloId}`);
+            if (hiddenP) hiddenP.remove();
+            if (hiddenC) hiddenC.remove();
+        }
+        
+        calcularTotal();
+    }
+    
+    function calcularTotal() {
+        let total = 0;
+        let totalItems = 0;
+        
+        cantidadInputs.forEach(input => {
+            const cantidad = parseInt(input.value);
+            if (cantidad > 0) {
+                const precio = parseFloat(input.dataset.precio);
+                total += precio * cantidad;
+                totalItems += cantidad;
+            }
+        });
+        
+        totalSpan.textContent = total.toFixed(2);
+        cantidadItemsSpan.textContent = totalItems;
+        
+        if (totalItems > 0) {
+            btnEnviar.disabled = false;
+            btnEnviar.style.opacity = '1';
+            btnEnviar.style.cursor = 'pointer';
+            mensajeSeleccion.style.display = 'none';
+        } else {
+            btnEnviar.disabled = true;
+            btnEnviar.style.opacity = '0.5';
+            btnEnviar.style.cursor = 'not-allowed';
+            mensajeSeleccion.style.display = 'block';
+        }
+    }
+    
+    document.getElementById('comanda-form').addEventListener('submit', function(e) {
+        let totalItems = 0;
+        
+        cantidadInputs.forEach(input => {
+            totalItems += parseInt(input.value);
+        });
+        
+        if (totalItems === 0) {
+            e.preventDefault();
+            alert('Debes seleccionar al menos un platillo');
+            return;
+        }
+        
+        if (!confirm(`¿Enviar comanda con ${totalItems} platillos a cocina?`)) {
+            e.preventDefault();
+        }
+    });
+
+    document.getElementById('btn-cancelar').addEventListener('click', function() {
+        if (confirm('¿Estás seguro de cancelar este pedido? Se perderá toda la selección.')) {
+            cantidadInputs.forEach(input => {
+                input.value = 0;
+                const platilloId = input.dataset.id;
+                const card = document.querySelector(`.platillo-card[data-id="${platilloId}"]`);
+                card.style.borderColor = 'transparent';
+                card.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.1)';
+                
+                const hiddenP = document.getElementById(`platillo-${platilloId}`);
+                const hiddenC = document.getElementById(`cantidad-${platilloId}`);
+                if (hiddenP) hiddenP.remove();
+                if (hiddenC) hiddenC.remove();
+            });
+            
+            calcularTotal();
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+});
+</script>
+{% endblock %}

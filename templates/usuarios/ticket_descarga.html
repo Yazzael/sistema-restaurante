@@ -1,0 +1,113 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Ticket de Compra{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 2rem auto;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <h2 style="margin: 0; color: var(--color-secondary);">¡Pago Exitoso!</h2>
+        <p style="color: #718096; margin-top: 0.5rem;">Ticket #{{ pago.id }}</p>
+    </div>
+    
+    <div id="ticket-content" style="background: white; padding: 2rem; border: 2px dashed var(--color-neutral); border-radius: 10px;">
+        <div style="text-align: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid #e2e8f0;">
+            <h2 style="margin: 0; color: var(--color-primary);">Hamburguesas Zael d'Abril</h2>
+            <p style="margin: 0.5rem 0; color: #718096;">Ticket de Compra</p>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+            <p style="margin: 0.25rem 0;"><strong>Ticket:</strong> #{{ pago.id }}</p>
+            <p style="margin: 0.25rem 0;"><strong>Comanda:</strong> #{{ comanda.id }}</p>
+            <p style="margin: 0.25rem 0;"><strong>Mesa:</strong> {{ comanda.mesa.numero }}</p>
+            <p style="margin: 0.25rem 0;"><strong>Fecha:</strong> {{ pago.fecha_hora|date:"d/m/Y" }}</p>
+            <p style="margin: 0.25rem 0;"><strong>Hora:</strong> {{ pago.fecha_hora|time:"H:i" }}</p>
+            <p style="margin: 0.25rem 0;"><strong>Mesero:</strong> {{ comanda.mesero.username }}</p>
+            <p style="margin: 0.25rem 0;"><strong>Cajero:</strong> {{ pago.cajero.username }}</p>
+        </div>
+        
+        <div style="border-top: 2px solid #e2e8f0; border-bottom: 2px solid #e2e8f0; padding: 1rem 0; margin: 1.5rem 0;">
+            <h4 style="margin: 0 0 1rem; color: var(--color-primary);">Detalle de Consumo:</h4>
+            {% for detalle in comanda.detalles.all %}
+            <div style="display: flex; justify-content: space-between; margin: 0.5rem 0;">
+                <span>{{ detalle.cantidad }}x {{ detalle.platillo.nombre }}</span>
+                <strong>${{ detalle.subtotal }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div style="margin: 1.5rem 0;">
+            <div style="display: flex; justify-content: space-between; margin: 0.5rem 0;">
+                <span>Subtotal:</span>
+                <strong>${{ pago.monto }}</strong>
+            </div>
+            {% if pago.propina > 0 %}
+            <div style="display: flex; justify-content: space-between; margin: 0.5rem 0; color: var(--color-secondary);">
+                <span>Propina:</span>
+                <strong>${{ pago.propina }}</strong>
+            </div>
+            {% endif %}
+            <div style="display: flex; justify-content: space-between; margin-top: 1rem; padding-top: 1rem; border-top: 2px solid var(--color-secondary); font-size: 1.3rem;">
+                <strong>TOTAL:</strong>
+                <strong style="color: var(--color-secondary);">${{ pago.total }}</strong>
+            </div>
+        </div>
+        
+        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid #e2e8f0; text-align: center;">
+            <p style="margin: 0.25rem 0;"><strong>Método de Pago:</strong> 
+                {% if pago.metodo == 'efectivo' %}Efectivo{% else %}Tarjeta{% endif %}
+            </p>
+        </div>
+        
+        <div style="text-align: center; margin-top: 2rem; color: #a0aec0; font-size: 0.9rem;">
+            <p style="margin: 0;">¡Gracias por su visita!</p>
+            <p style="margin: 0;">Pongame 10 profe:D</p>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-top: 1rem;">
+        <button onclick="imprimirTicket()" class="btn btn-primary">
+            Imprimir Ticket
+        </button>
+        <a href="{% url 'caja_dashboard' %}" class="btn btn-secondary">
+            Volver a caja
+        </a>
+    </div>
+</div>
+
+<script>
+function imprimirTicket() {
+    const ticketContent = document.getElementById('ticket-content').innerHTML;
+    
+    const ventanaImpresion = window.open('', '', 'width=600,height=800');
+    ventanaImpresion.document.write(`
+        <html>
+        <head>
+            <title>Ticket #{{ pago.id }}</title>
+            <style>
+                body {
+                    font-family: Arial, sans-serif;
+                    padding: 20px;
+                    max-width: 400px;
+                    margin: 0 auto;
+                }
+                @media print {
+                    body { padding: 0; }
+                }
+            </style>
+        </head>
+        <body>
+            ${ticketContent}
+            <script>
+                window.onload = function() {
+                    window.print();
+                    // Cerrar ventana después de imprimir (opcional)
+                    // window.close();
+                }
+            <\/script>
+        </body>
+        </html>
+    `);
+    ventanaImpresion.document.close();
+}
+</script>
+{% endblock %}

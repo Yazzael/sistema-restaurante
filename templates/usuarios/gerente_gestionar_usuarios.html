@@ -1,0 +1,59 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Gestionar Empleados{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Gestionar Empleados</h2>
+    
+    <div style="margin: 2rem 0; display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="{% url 'gerente_dashboard' %}" class="btn btn-secondary">
+            Volver al Dashboard
+        </a>
+        <a href="{% url 'admin:usuarios_usuario_add' %}" class="btn btn-success">
+            + Crear Nuevo Empleado
+        </a>
+    </div>
+    
+    <table class="modern-table">
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Nombre</th>
+                <th>Rol</th>
+                <th>Email</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for usuario in usuarios %}
+            <tr style="{% if not usuario.activo %}opacity: 0.6;{% endif %}">
+                <td><strong>{{ usuario.username }}</strong></td>
+                <td>{{ usuario.first_name }} {{ usuario.last_name }}</td>
+                <td>
+                    <span class="badge badge-info">
+                        {{ usuario.get_rol_display }}
+                    </span>
+                </td>
+                <td>{{ usuario.email|default:"---" }}</td>
+                <td>
+                    {% if usuario.activo %}
+                    <span class="badge badge-success">✅ Activo</span>
+                    {% else %}
+                    <span class="badge badge-danger">❌ Inactivo</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'gerente_toggle_usuario' usuario.id %}" 
+                       class="btn {% if usuario.activo %}btn-warning{% else %}btn-success{% endif %}" 
+                       style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                        {% if usuario.activo %}Desactivar{% else %}Activar{% endif %}
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Procesar Pago{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 700px; margin: 2rem auto;">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <div style="font-size: 4rem; margin-bottom: 1rem;"></div>
+        <h2 style="margin: 0;">Procesar Pago</h2>
+    </div>
+    
+    <div class="card" style="background: #f7fafc;">
+        <h3 style="margin-top: 0;">Comanda #{{ comanda.id }}</h3>
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1rem 0;">
+            <p><strong>Mesa:</strong> {{ comanda.mesa.numero }}</p>
+            <p><strong>Mesero:</strong> {{ comanda.mesero.username }}</p>
+        </div>
+        
+        <h4 style="margin: 1.5rem 0 1rem; color: #4a5568;">Platillos:</h4>
+        <div style="background: white; padding: 1rem; border-radius: 10px;">
+            {% for detalle in comanda.detalles.all %}
+            <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #e2e8f0;">
+                <span>{{ detalle.cantidad }}x {{ detalle.platillo.nombre }}</span>
+                <strong>${{ detalle.subtotal }}</strong>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div style="text-align: right; margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid #e2e8f0;">
+            <h3 style="color: #38ef7d; margin: 0;">Total: ${{ comanda.total }}</h3>
+        </div>
+    </div>
+    
+    <form method="post" style="margin-top: 2rem;">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label> Método de Pago</label>
+            <select name="metodo" required class="form-control" style="font-size: 1.1rem;">
+                <option value="efectivo">💵 Efectivo</option>
+                <option value="tarjeta">💳 Tarjeta</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label> Propina (opcional)</label>
+            <input type="number" name="propina" step="0.01" value="0" min="0" 
+                   class="form-control" id="propina-input" style="font-size: 1.1rem;">
+        </div>
+        
+        <div class="card" style="background: linear-gradient(135deg, #38ef7d 0%, #11998e 100%); color: white; text-align: center;">
+            <h3 style="color: white; -webkit-text-fill-color: white; background: none; margin: 0;">
+                Total con Propina: $<span id="total-final">{{ comanda.total }}</span>
+            </h3>
+        </div>
+        
+        <button type="submit" class="btn btn-success" style="width: 100%; font-size: 1.3rem; padding: 1rem; margin-top: 1.5rem;">
+             Confirmar Pago
+        </button>
+        
+        <a href="{% url 'caja_dashboard' %}" style="display: block; text-align: center; margin-top: 1rem; color: #a0aec0; text-decoration: none;">
+            Cancelar
+        </a>
+    </form>
+</div>
+
+<script>
+document.getElementById('propina-input').addEventListener('input', function() {
+    const subtotal = parseFloat({{ comanda.total }});
+    const propina = parseFloat(this.value) || 0;
+    const total = subtotal + propina;
+    document.getElementById('total-final').textContent = total.toFixed(2);
+<script>
+// Script anterior de calcular total...
+document.getElementById('propina-input').addEventListener('input', function() {
+    if (this.value < 0) {
+        this.value = 0;
+    }
+    
+    const subtotal = parseFloat({{ comanda.total }});
+    const propina = parseFloat(this.value) || 0;
+    const total = subtotal + propina;
+    document.getElementById('total-final').textContent = total.toFixed(2);
+});
+
+document.getElementById('propina-input').addEventListener('keydown', function(e) {
+    if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %}
